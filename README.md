@@ -1,4 +1,4 @@
-# GenoCurious Variant Calling Tool by Urooj Fatimah
+# GenoCurious Variant Calling Tool by Urooj Fatimah uroojfatimah74@gmail.com
 
 A desktop app that bundles lab scripts for variant file handling, CADD scoring and Franklin classification. Built with PySide6. Pink theme with a DNA helix and test tubes, in dark and light mode (Options button above the tool list > Switch dark / light).
 
@@ -57,6 +57,14 @@ Both use `convert_format.py`, which picks the conversion from the file names. VC
 
 ## Franklin
 Classifications are read from the live Franklin website, so they can change between runs. Record the run date with outputs. Check Franklin's terms of use before running large batches.
+
+## Reference Database
+If you would like to incorporate a workflow that compares called variants against a reference database and performs further variant classification on the remaining variants, you can contact me at uroojfatimah74@gmail.com to request access to the database. Similarly, if you need a reference list of renal (kidney disease-associated) genes for gene-based variant filtering and comparison, you can request the gene list through the same email address.
+
+## How to Delete History?
+Close the app.
+Open your user folder in File Explorer. The file is hidden because its name starts with a dot, so choose View, then Show, then Hidden items.
+Delete .lab_tools_history.jsonl. The app creates a new one at the next run, and the History page starts empty.
 
 ## Data
 Do not commit patient or variant files to this repository.

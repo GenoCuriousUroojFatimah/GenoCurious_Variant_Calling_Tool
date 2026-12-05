@@ -1,0 +1,266 @@
+[
+  {
+    "id": "dedup",
+    "name": "1. Remove Duplicates",
+    "description": "Removes duplicate rows (matched on #Chrom or Chrom, Pos, Ref, Alt, RawScore, PHRED). Either header style works. Keeps the header, colors and column widths.",
+    "runner": "windows",
+    "script": "remove_duplicates.py",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "Excel file",
+        "flag": "--input",
+        "type": "file",
+        "filter": "Excel files (*.xlsx)"
+      },
+      {
+        "key": "output",
+        "label": "Save result as",
+        "flag": "--output",
+        "type": "save",
+        "filter": "Excel files (*.xlsx)",
+        "auto": "{dir}/{stem}_deduplicated.xlsx"
+      }
+    ]
+  },
+  {
+    "id": "compare",
+    "name": "2. Compare and Classify",
+    "description": "Compares a file against the standard bank on #Chrom or Chrom, Pos, Ref, Alt, RawScore, PHRED (either header style, in either file) and adds a Status column (B, LB, VUS, LP, P).",
+    "runner": "windows",
+    "script": "compare_and_classify.py",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "File to check",
+        "flag": "--input",
+        "type": "file",
+        "filter": "Excel files (*.xlsx)"
+      },
+      {
+        "key": "standard",
+        "label": "Standard bank file",
+        "flag": "--standard",
+        "type": "file",
+        "filter": "Excel files (*.xlsx)",
+        "remember": true
+      },
+      {
+        "key": "output",
+        "label": "Save result as",
+        "flag": "--output",
+        "type": "save",
+        "filter": "Excel files (*.xlsx)",
+        "auto": "{dir}/{stem}_compared.xlsx"
+      }
+    ]
+  },
+  {
+    "id": "franklin",
+    "name": "3. Franklin Variant Calling",
+    "description": "Classifies variants on Franklin with no login. Works on any file with #Chrom (or Chrom), Pos, Ref, Alt. If a Status column from tool 2 is present, B variants are skipped. Error / Not found variants are rechecked at the end. Stop creates a new _stopped file next to the input file.",
+    "runner": "windows",
+    "script": "franklin_scraper.py",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "Variant file",
+        "flag": "--input",
+        "type": "file",
+        "filter": "Excel files (*.xlsx)"
+      },
+      {
+        "key": "output",
+        "label": "Save result as",
+        "flag": "--output",
+        "type": "save",
+        "filter": "Excel files (*.xlsx)",
+        "auto": "{dir}/{stem}_classified.xlsx"
+      }
+    ],
+    "graceful_stop": true
+  },
+  {
+    "id": "kidney",
+    "name": "4. Kidney Genes (Highlight and Extract)",
+    "description": "Highlights rows whose gene is in a gene list, and extracts those rows into a separate file. Results go to a Highlighted_Extracted folder inside the chosen folder.",
+    "runner": "windows",
+    "script": "highlight_and_extract.py",
+    "open": "{folder}/Highlighted_Extracted",
+    "require_any": [
+      "folder",
+      "files"
+    ],
+    "inputs": [
+      {
+        "key": "folder",
+        "label": "Folder with files to scan",
+        "flag": "--folder",
+        "type": "dir",
+        "remember": true,
+        "optional": true
+      },
+      {
+        "key": "files",
+        "label": "OR pick specific files",
+        "flag": "--files",
+        "type": "files",
+        "filter": "Excel files (*.xlsx)",
+        "optional": true
+      },
+      {
+        "key": "genes",
+        "label": "Gene list file",
+        "flag": "--gene-list",
+        "type": "file",
+        "filter": "Excel files (*.xlsx)",
+        "remember": true
+      },
+      {
+        "key": "col",
+        "label": "Gene column in data files",
+        "flag": "--target-col",
+        "type": "text",
+        "default": "Gene_Name",
+        "remember": true
+      },
+      {
+        "key": "hint",
+        "label": "Gene column word in gene list",
+        "flag": "--gene-col-hint",
+        "type": "text",
+        "default": "gene",
+        "remember": true
+      }
+    ]
+  },
+  {
+    "id": "errors",
+    "name": "5. Extract Error Rows",
+    "description": "Pulls out only the rows where Franklin_Classification is \"Error / Not found\" into a new file, so you can run them again.",
+    "runner": "windows",
+    "script": "extract_error_rows.py",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "Franklin result file",
+        "flag": "--input",
+        "type": "file",
+        "filter": "Excel files (*.xlsx)"
+      },
+      {
+        "key": "output",
+        "label": "Save result as",
+        "flag": "--output",
+        "type": "save",
+        "filter": "Excel files (*.xlsx)",
+        "auto": "{dir}/{stem}_errors.xlsx"
+      }
+    ]
+  },
+  {
+    "id": "nonerrors",
+    "name": "6. Remove Error Rows",
+    "description": "Keeps every row except \"Error / Not found\" and saves them in a new file. Colors and formatting are kept.",
+    "runner": "windows",
+    "script": "extract_non_error_rows.py",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "Franklin result file",
+        "flag": "--input",
+        "type": "file",
+        "filter": "Excel files (*.xlsx)"
+      },
+      {
+        "key": "output",
+        "label": "Save result as",
+        "flag": "--output",
+        "type": "save",
+        "filter": "Excel files (*.xlsx)",
+        "auto": "{dir}/{stem}_non_errors.xlsx"
+      }
+    ]
+  },
+  {
+    "id": "cadd",
+    "name": "7. CADD API Scoring",
+    "description": "Scores SNVs with the CADD web API, no local CADD needed. Input can be VCF, CSV or Excel with #Chrom (or Chrom), Pos, Ref, Alt. Adds RawScore, PHRED and CADD_API_Status. Indels are not scored by the API and are marked Skipped. Failed requests are rechecked at the end. Stop creates a new _stopped file next to the input file. Use GRCh38-v1.7 for hg38 data and GRCh37-v1.7 for hg19. If the VCF header and the CADD version disagree on the genome build, the run stops with a message before any request. For every file type the run also stops if most of the first variants are not found, which usually means the wrong build.",
+    "runner": "windows",
+    "script": "cadd_api_score.py",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "Variant file (VCF, CSV or Excel)",
+        "flag": "--input",
+        "type": "file",
+        "filter": "Variant files (*.vcf *.vcf.gz *.csv *.tsv *.txt *.xlsx);;All files (*)"
+      },
+      {
+        "key": "output",
+        "label": "Save result as",
+        "flag": "--output",
+        "type": "save",
+        "filter": "Excel files (*.xlsx);;CSV files (*.csv)",
+        "auto": "{dir}/{stem}_cadd_scored.xlsx"
+      },
+      {
+        "key": "version",
+        "label": "CADD version (GRCh38-v1.7 or GRCh37-v1.7)",
+        "flag": "--cadd-version",
+        "type": "text",
+        "default": "GRCh38-v1.7",
+        "remember": true
+      }
+    ],
+    "graceful_stop": true
+  },
+  {
+    "id": "vcf2csv",
+    "name": "8. VCF to CSV",
+    "description": "Converts a VCF file (.vcf or .vcf.gz) to CSV. The ## header lines are removed and the #CHROM line becomes the CSV header. All columns are kept.",
+    "runner": "windows",
+    "script": "convert_format.py",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "VCF file",
+        "flag": "--input",
+        "type": "file",
+        "filter": "VCF files (*.vcf *.vcf.gz);;All files (*)"
+      },
+      {
+        "key": "output",
+        "label": "Save CSV as",
+        "flag": "--output",
+        "type": "save",
+        "filter": "CSV files (*.csv)",
+        "auto": "{dir}/{stem}.csv"
+      }
+    ]
+  },
+  {
+    "id": "csv2xlsx",
+    "name": "9. CSV to Excel",
+    "description": "Converts a CSV file (or tab-separated .tsv / .txt) to an Excel .xlsx file. Numbers become real numbers so Excel can sort them.",
+    "runner": "windows",
+    "script": "convert_format.py",
+    "inputs": [
+      {
+        "key": "input",
+        "label": "CSV file",
+        "flag": "--input",
+        "type": "file",
+        "filter": "CSV files (*.csv *.tsv *.txt);;All files (*)"
+      },
+      {
+        "key": "output",
+        "label": "Save Excel file as",
+        "flag": "--output",
+        "type": "save",
+        "filter": "Excel files (*.xlsx)",
+        "auto": "{dir}/{stem}.xlsx"
+      }
+    ]
+  }
+]

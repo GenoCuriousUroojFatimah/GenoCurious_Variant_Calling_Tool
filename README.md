@@ -32,6 +32,52 @@ Ref and Alt are case-sensitive.
 - Google Chrome (tool 3)
 - Internet connection (tools 3 and 7). Tool 7 needs no extra packages.
 
+## Download and run without using any commands
+
+1. Open this repository page on GitHub.
+2. Click the green **Code** button, then click **Download ZIP**.
+3. Open your Downloads folder. Right-click the ZIP file and choose **Properties**. If you see an **Unblock** tick box at the bottom, tick it and click **OK**.
+4. Right-click the ZIP file again and choose **Extract All**, then click **Extract**. Always extract the ZIP. Do not run anything from inside it.
+5. Install Python from https://www.python.org/downloads/ if it is not installed yet. On the first screen of the installer, tick **Add python.exe to PATH** and keep the **py launcher** option ticked.
+6. Open the extracted folder and double-click `install_requirements.bat`. A window opens and installs what the app needs. Wait until it says "Done", then close it.
+7. Double-click `run_app.bat`. The app opens.
+
+If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This happens with any `.bat` file downloaded from the internet.
+
+Keep all the files and folders together, including the `scripts` folder. Google Chrome is needed for the Franklin tool, and an internet connection is needed for the Franklin and CADD tools.
+
+## Using the Options menu
+
+Click **Options ▾** at the top of the left column, above the list of tools. It has four items.
+
+**Settings**
+- **Windows Python command:** the command the app uses to run the tools. Leave it as `py`. Change it to `python` only if the tools do not start and Windows says it cannot find `py`.
+- **WSL Python command** and **WSL distro:** these are only used by a tool that is set to run in WSL (Windows Subsystem for Linux). All nine tools in this app run in Windows, and each tool page shows a tag "Runs in Windows" next to its name. Leave both boxes as they are.
+- Click **OK** to save, or **Cancel** to close without saving.
+
+**Switch dark / light**
+Click it to change the colours of the whole app between dark and light mode. The app opens in dark mode the first time. It remembers your choice the next time you open it.
+
+**Open app folder**
+Opens the folder that contains the app, so you can find `tools.json` and the `scripts` folder.
+
+**About**
+Shows the name of the tool and its author.
+
+## Optional: adding WSL
+
+You do not need WSL to use this app. Only add it if you want to run extra tools of your own that use Linux.
+
+Video guide to adding WSL on Windows: https://www.youtube.com/watch?v=gTf32sX9ci0&t=85s (the link opens the video at 1 minute 25 seconds).
+
+After WSL is installed:
+1. Open the app, click **Options ▾**, then **Settings**.
+2. Leave **WSL Python command** as `python3`.
+3. Leave **WSL distro** empty to use your default Linux. To choose one, type its name exactly as it appears under **Linux** in the left panel of File Explorer, for example `Ubuntu-22.04`.
+4. Click **OK**.
+
+Python inside WSL needs `openpyxl` installed before a WSL tool can read Excel files.
+
 ## Run
     py app.py
 
